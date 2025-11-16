@@ -1,0 +1,357 @@
+<!--
+Animated Birthday Page
+Usage:
+1. Save this file as `index.html` in a new folder.
+2. Put your friend's photos in the same folder named: photo1.jpg, photo2.jpg, photo3.jpg, ...
+   - Or update the <img> tags in the #photo-carousel section with your filenames.
+3. Open `index.html` in a modern browser (Chrome/Edge/Firefox).
+4. To change the recipient name, replace the text CONTENT of the element with id="friend-name".
+5. Your nickname is already set to "GodX" (visible as sender). Edit the text with id="from-name" if needed.
+
+Features included (as requested):
+- Pastel, elegant & soft design
+- Silent (no music)
+- Balloons, confetti, sparkle effects
+- Photo carousel for multiple pics
+- Cake + cake-cutting animation (click the cake to trigger)
+- Typing/intro text animations
+-->
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Happy Birthday 🎂</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1: #fffafc;
+      --bg2: #f7fbff;
+      --accent: #f6c1d9; /* pastel pink */
+      --accent-2: #cfe7ff; /* pastel blue */
+      --accent-3: #fef6d6; /* pastel yellow */
+      --soft: #6b6b6b;
+    }
+    html,body{height:100%;margin:0;font-family:Poppins,system-ui,Segoe UI,Arial;}
+    body{
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      display:flex;align-items:center;justify-content:center;min-height:100vh;overflow:hidden;
+      color:var(--soft);
+    }
+
+    /* Card container */
+    .card{
+      width:960px;max-width:95%;background:rgba(255,255,255,0.75);backdrop-filter: blur(6px);border-radius:20px;padding:28px;box-shadow:0 10px 40px rgba(20,20,40,0.08);position:relative;overflow:hidden;
+    }
+
+    /* Header */
+    .top-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+    .title{
+      display:flex;flex-direction:column;
+    }
+    h1{font-family:'Playfair Display',serif;margin:0;font-size:36px;color:#3b3b3b}
+    p.lead{margin:4px 0 0;font-size:14px;color:#6b6b6b}
+
+    /* Carousel */
+    #photo-carousel{width:48%;height:320px;border-radius:12px;overflow:hidden;position:relative;flex-shrink:0}
+    .carousel-img{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;opacity:0;transform:scale(1.03);transition:opacity 1s ease, transform 1s ease}
+    .carousel-img.show{opacity:1;transform:scale(1);}
+
+    .main-row{display:flex;gap:20px}
+
+    /* Right column */
+    .right-col{flex:1;display:flex;flex-direction:column;gap:12px}
+    .message-box{padding:18px;border-radius:12px;background:linear-gradient(180deg,rgba(246,193,217,0.3),rgba(207,231,255,0.18));box-shadow:inset 0 1px 0 rgba(255,255,255,0.6)}
+    .message{font-size:16px;line-height:1.5;color:#444}
+
+    .from{margin-top:10px;font-weight:600;color:#333}
+
+    /* Cake area */
+    .cake-area{display:flex;align-items:center;gap:18px;justify-content:space-between}
+    .cake-wrap{width:45%;display:flex;flex-direction:column;align-items:center;gap:12px}
+
+    /* Cake SVG */
+    .cake{
+      width:220px;height:180px;position:relative;cursor:pointer;transition:transform 0.6s ease;
+    }
+    .cake:hover{transform:translateY(-6px)}
+    .knife{position:absolute;left:58%;top:6%;width:120px;height:40px;transform-origin:18% 60%;opacity:0;pointer-events:none}
+
+    /* Button */
+    .cta{background:linear-gradient(90deg,var(--accent),var(--accent-2));border:none;padding:10px 16px;border-radius:10px;font-weight:600;cursor:pointer}
+
+    /* Balloons */
+    .balloon{position:absolute;width:60px;height:80px;border-radius:50% 50% 45% 45%;opacity:0.95}
+    .string{position:absolute;width:2px;height:70px;background:rgba(0,0,0,0.08);left:50%;transform:translateX(-50%);top:78%}
+
+    /* confetti canvas full */
+    #confettiCanvas{position:absolute;inset:0;pointer-events:none}
+
+    /* typing effect */
+    .typed{font-family:'Playfair Display',serif;font-size:20px;color:#3c3c3c}
+
+    /* sparkles */
+    .sparkle{position:absolute;width:8px;height:8px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,rgba(255,255,255,0.6) 30%,rgba(255,255,255,0) 60%);box-shadow:0 0 12px rgba(255,255,255,0.6);opacity:0}
+
+    /* footer */
+    .footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding-top:8px;border-top:1px solid rgba(120,120,120,0.06)}
+
+    /* small responsive */
+    @media (max-width:880px){
+      .main-row{flex-direction:column}
+      #photo-carousel{width:100%;height:260px}
+      .cake-wrap{width:100%}
+    }
+    @media (max-width:600px){
+      .card{padding:10px;}
+      .main-row{gap:8px;}
+      #photo-carousel{height:160px;}
+      .cake{width:140px;height:100px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="card">
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- floating balloons (decorative) -->
+    <div id="balloons">
+      <div class="balloon" style="left:6%;top:10%;background:linear-gradient(180deg,#fce8f3,#f9d7ea);animation:float1 6s ease-in-out infinite;"> <div class="string"></div></div>
+      <div class="balloon" style="left:86%;top:6%;background:linear-gradient(180deg,#e7f6ff,#cfe7ff);animation:float2 7s ease-in-out infinite;"> <div class="string"></div></div>
+      <div class="balloon" style="left:72%;top:28%;background:linear-gradient(180deg,#fff1d6,#fef6d6);animation:float3 5.5s ease-in-out infinite;"> <div class="string"></div></div>
+    </div>
+
+    <div class="top-row">
+      <div class="title">
+        <h1>Happy Birthday, <span id="friend-name">Friend</span> 🎂</h1>
+        <p class="lead">A special page made just for you — soft, pastel & full of love 💫</p>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:14px;color:#7a7a7a">From</div>
+        <div id="from-name" style="font-weight:700;font-size:18px">GodX</div>
+      </div>
+    </div>
+
+    <div class="main-row">
+      <div id="photo-carousel">
+        <!-- Replace these images with your photos (photo1.jpg, photo2.jpg...) -->
+        <img src="photo1.jpg" class="carousel-img show" alt="photo1">
+        <img src="photo2.jpg" class="carousel-img" alt="photo2">
+        <img src="photo3.jpg" class="carousel-img" alt="photo3">
+        <!-- add or remove img tags as needed -->
+      </div>
+
+      <div class="right-col">
+        <div class="message-box">
+          <div class="typed" id="typed">Wishing you a day filled with love, soft pastel moments and a thousand little smiles.</div>
+          <div class="message">May this year bring you closer to your dreams. Cheers to sweet moments, big laughs and memories we’ll laugh about forever.</div>
+          <div class="from">With love, <span id="from-inline">GodX</span></div>
+        </div>
+
+        <div class="cake-area">
+          <div class="cake-wrap">
+            <div class="cake" id="cake" title="Click to cut the cake">
+              <!-- Simple layered cake made with divs/SVG -->
+              <svg viewBox="0 0 300 240" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+                <!-- plate -->
+                <ellipse cx="150" cy="190" rx="110" ry="16" fill="#fff9f9" opacity="0.9"/>
+                <!-- bottom layer -->
+                <rect x="60" y="120" width="180" height="50" rx="18" fill="#f8d7e3" stroke="#f3c9db" stroke-width="2"/>
+                <!-- middle icing -->
+                <path id="slice" d="M150 120 L150 170 L240 170 L240 120 Z" fill="#ffdce6" opacity="0.95"/>
+                <!-- top layer -->
+                <rect x="80" y="90" width="140" height="45" rx="14" fill="#fff2f6" stroke="#f6dfe8" stroke-width="2"/>
+                <!-- candles -->
+                <g id="candles">
+                  <rect x="120" y="60" width="8" height="30" fill="#ffb6d3" rx="2"/>
+                  <rect x="148" y="60" width="8" height="30" fill="#bfe0ff" rx="2"/>
+                  <rect x="176" y="60" width="8" height="30" fill="#fff1b6" rx="2"/>
+                  <!-- tiny flames -->
+                  <path d="M123 58 q3 -6 6 0 q-3 -2 -6 0" fill="#ffd89a"/>
+                  <path d="M151 58 q3 -6 6 0 q-3 -2 -6 0" fill="#ffd89a"/>
+                  <path d="M179 58 q3 -6 6 0 q-3 -2 -6 0" fill="#ffd89a"/>
+                </g>
+                <!-- knife (will be rotated with JS) -->
+                <g id="knife" transform="translate(0,0)" opacity="0">
+                  <rect x="190" y="30" width="6" height="70" fill="#c4c4c4" rx="2" transform="rotate(-26 193 35)"/>
+                  <rect x="206" y="30" width="28" height="12" fill="#eee" rx="2" transform="rotate(-26 206 35)"/>
+                </g>
+              </svg>
+            </div>
+            <button class="cta" id="cutBtn">Cut the Cake 🎂</button>
+            <div style="font-size:13px;color:#6b6b6b">Click the cake or press the button to cut</div>
+          </div>
+
+          <div style="width:50%;display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+            <div style="font-size:14px;color:#6b6b6b">Memories</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <div style="width:70px;height:70px;border-radius:8px;overflow:hidden;box-shadow:0 6px 18px rgba(20,20,40,0.06)"><img src="photo1.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+              <div style="width:70px;height:70px;border-radius:8px;overflow:hidden;box-shadow:0 6px 18px rgba(20,20,40,0.06)"><img src="photo2.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+              <div style="width:70px;height:70px;border-radius:8px;overflow:hidden;box-shadow:0 6px 18px rgba(20,20,40,0.06)"><img src="photo3.jpg" style="width:100%;height:100%;object-fit:cover"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="footer">
+      <div style="font-size:13px;color:#7a7a7a">Made with ❤️ by GodX</div>
+      <div style="font-size:13px;color:#7a7a7a">Click the cake for surprise ✨</div>
+    </div>
+
+    <!-- small sparkles -->
+    <div class="sparkle" style="left:12%;top:22%;animation:spark 3s ease-in-out infinite"></div>
+    <div class="sparkle" style="left:38%;top:8%;width:10px;height:10px;animation:spark 4s ease-in-out infinite"></div>
+    <div class="sparkle" style="left:78%;top:34%;animation:spark 3.4s ease-in-out infinite"></div>
+
+  </div>
+
+  <script>
+    // ---- small helpers and configuration ----
+    const carouselImgs = Array.from(document.querySelectorAll('.carousel-img'));
+    let current = 0;
+    function showImage(i){
+      carouselImgs.forEach((img,idx)=> img.classList.toggle('show', idx===i));
+    }
+    // cycle carousel gently
+    setInterval(()=>{ current = (current+1)%carouselImgs.length; showImage(current); }, 3500);
+
+    // typing effect for the typed message
+    const typedEl = document.getElementById('typed');
+    const typedText = typedEl.textContent;
+    typedEl.textContent = '';
+    (function type(i){
+      if(i<=typedText.length){
+        typedEl.textContent = typedText.slice(0,i) + (i%2? '\u258C':'');
+        setTimeout(()=>type(i+1), 45);
+      } else {
+        typedEl.textContent = typedText; // finish clean
+      }
+    })(0);
+
+    // confetti
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const ctx = confettiCanvas.getContext('2d');
+    function resizeCanvas(){
+      const card = document.getElementById('card');
+      const rect = card.getBoundingClientRect();
+      confettiCanvas.width = rect.width;
+      confettiCanvas.height = rect.height;
+      confettiCanvas.style.left = rect.left + 'px';
+      confettiCanvas.style.top = rect.top + 'px';
+    }
+    resizeCanvas(); window.addEventListener('resize', resizeCanvas);
+
+    // create confetti pieces
+    function launchConfetti(){
+      const pieces = [];
+      const colors = ['#f8d7e3','#cfe7ff','#fff1b6','#dff7ea','#fbe7ff'];
+      for(let i=0;i<80;i++){
+        pieces.push({x:Math.random()*confettiCanvas.width, y:Math.random()*confettiCanvas.height/2, vx:(Math.random()-0.5)*4, vy:Math.random()*3+2, r:Math.random()*6+4, color:colors[Math.floor(Math.random()*colors.length)], rot:Math.random()*360, vr:(Math.random()-0.5)*10});
+      }
+      let t=0;
+      function frame(){
+        t++; ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+        for(const p of pieces){
+          p.x += p.vx; p.y += p.vy; p.vy += 0.05; p.rot += p.vr;
+          ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+          ctx.fillStyle = p.color; ctx.fillRect(-p.r/2,-p.r/2,p.r,p.r*0.6);
+          ctx.restore();
+        }
+        if(t<160) requestAnimationFrame(frame);
+        else ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height);
+      }
+      frame();
+    }
+
+    // sparkles
+    const sparkles = Array.from(document.querySelectorAll('.sparkle'));
+    sparkles.forEach((s,idx)=>{
+      s.animate([{opacity:0, transform:'scale(0.6) rotate(0deg)'},{opacity:1, transform:'scale(1.1) rotate(20deg)'},{opacity:0, transform:'scale(0.6) rotate(-20deg)'}],{duration:3000 + idx*400, iterations:Infinity, easing:'ease-in-out'});
+    });
+
+    // balloons float animations via keyframes injection
+    const styleSheet = document.createElement('style'); styleSheet.innerHTML = `
+      @keyframes float1 {0%{transform:translateY(0)}50%{transform:translateY(-12px)}100%{transform:translateY(0)}}
+      @keyframes float2 {0%{transform:translateY(0)}50%{transform:translateY(-18px)}100%{transform:translateY(0)}}
+      @keyframes float3 {0%{transform:translateY(0)}50%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+      @keyframes spark {0%{opacity:0;transform:scale(0.6)}50%{opacity:1;transform:scale(1.1)}100%{opacity:0;transform:scale(0.6)}}
+    `; document.head.appendChild(styleSheet);
+
+    // Cake cutting animation
+    const cake = document.getElementById('cake');
+    const cutBtn = document.getElementById('cutBtn');
+    const knife = document.getElementById('knife');
+    const slice = document.getElementById('slice');
+    let cutDone = false;
+
+    function cutSequence(){
+      if(cutDone) return; cutDone=true;
+      // show knife
+      const knifeEl = document.getElementById('knife');
+      knifeEl.setAttribute('opacity', '1');
+      // animate knife: approach, rotate, pull
+      let step = 0;
+      const total = 60;
+      function animate(){
+        step++;
+        // knife swing in first 20 frames
+        if(step<20){
+          const rot = -26 + step*2; // rotate
+          knifeEl.setAttribute('set-transform', `translate(0,0) rotate(${rot} 200 40)`);
+          knifeEl.setAttribute('opacity', String(Math.min(1, step/10)));
+        }
+        // slice move out after frame 20
+        if(step>22 && step<50){
+          const t = (step-22)/28;
+          const tx = 80 * t; // move slice right
+          const ty = -10 * t;
+          slice.setAttribute('transform', `translate(${tx},${ty}) rotate(${8*t})`);
+        }
+        if(step===25){ launchConfetti(); pulseCard(); announce('Cake cut!'); }
+        if(step<total) requestAnimationFrame(animate);
+        else {
+          // final sparkle pulse
+          sparkles.forEach(s=> s.animate([{opacity:0},{opacity:1}],{duration:300,iterations:3}));
+        }
+      }
+      animate();
+    }
+    cake.addEventListener('click', cutSequence);
+    cutBtn.addEventListener('click', cutSequence);
+
+    // keyboard shortcut: press 'c' to cut
+    window.addEventListener('keydown', e=>{ if(e.key.toLowerCase()==='c') cutSequence(); });
+
+    // small touch: when confetti launches, add a gentle zoom to the card
+    function pulseCard(){
+      const card = document.getElementById('card');
+      card.animate([{transform:'scale(1)'},{transform:'scale(1.015)'},{transform:'scale(1)'}],{duration:800});
+    }
+
+    // connect confetti launch inside cutSequence when done (already called)
+
+    // fallback: if images not found, replace with gradient placeholders
+    carouselImgs.forEach(img=>{
+      img.onerror = ()=>{
+        img.style.background = 'linear-gradient(135deg,#f8d7e3,#cfe7ff)';
+        img.style.display = 'block';
+        img.src = '';
+        img.alt = 'Photo not found';
+      }
+    });
+
+    // small accessibility: announce action to screen readers
+    function announce(text){
+      let el = document.getElementById('sr-announce');
+      if(!el){ el = document.createElement('div'); el.id='sr-announce'; el.setAttribute('aria-live','polite'); el.style.position='absolute'; el.style.left='-9999px'; document.body.appendChild(el); }
+      el.textContent = text;
+    }
+
+    // initial gentle confetti after page load
+    window.addEventListener('load', ()=>{ setTimeout(()=>{ launchConfetti(); }, 900); });
+  </script>
+</body>
+</html>
